@@ -35,7 +35,7 @@
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
 
-            <!-- Image Upload (Local Storage) -->
+            <!-- Image Upload -->
             <div class="form-group">
                 <label>Upload Image</label>
                 <input type="file" name="ImageFile" class="form-control" />
@@ -46,6 +46,13 @@
                 <label asp-for="VenueId" class="control-label">Venue</label>
                 <select asp-for="VenueId" class="form-control" asp-items="ViewBag.VenueId"></select>
                 <span asp-validation-for="VenueId" class="text-danger"></span>
+            </div>
+
+            <!-- Event Type Dropdown -->
+            <div class="form-group">
+                <label asp-for="EventTypeId" class="control-label">Event Type</label>
+                <select asp-for="EventTypeId" class="form-control" asp-items="ViewBag.EventTypeId"></select>
+                <span asp-validation-for="EventTypeId" class="text-danger"></span>
             </div>
 
             <!-- Submit -->

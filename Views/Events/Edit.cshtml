@@ -5,7 +5,6 @@
 }
 
 <h1>Edit Event</h1>
-
 <h4>Event</h4>
 <hr />
 
@@ -39,11 +38,12 @@
             </div>
 
             <!-- Current Image Preview -->
-            <div class="form-group">
+            <div class="form-group mt-2">
                 <label>Current Image</label><br />
                 @if (!string.IsNullOrEmpty(Model.ImageUrl))
                 {
-                    <img src="@Model.ImageUrl" width="150" height="100" style="object-fit:cover; border-radius:4px;" />
+                    <img src="@Model.ImageUrl" width="150" height="100"
+                         style="object-fit:cover; border-radius:4px;" />
                 }
                 else
                 {
@@ -52,16 +52,23 @@
             </div>
 
             <!-- Upload New Image -->
-            <div class="form-group">
+            <div class="form-group mt-2">
                 <label>Upload New Image</label>
                 <input type="file" name="ImageFile" class="form-control" />
             </div>
 
             <!-- Venue Dropdown -->
-            <div class="form-group">
+            <div class="form-group mt-2">
                 <label asp-for="VenueId" class="control-label">Venue</label>
                 <select asp-for="VenueId" class="form-control" asp-items="ViewBag.VenueId"></select>
                 <span asp-validation-for="VenueId" class="text-danger"></span>
+            </div>
+
+            <!-- Event Type Dropdown -->
+            <div class="form-group mt-2">
+                <label asp-for="EventTypeId" class="control-label">Event Type</label>
+                <select asp-for="EventTypeId" class="form-control" asp-items="ViewBag.EventTypeId"></select>
+                <span asp-validation-for="EventTypeId" class="text-danger"></span>
             </div>
 
             <!-- Save Button -->

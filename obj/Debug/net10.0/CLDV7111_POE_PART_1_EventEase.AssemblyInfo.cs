@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CLDV7111_POE_PART_1_EventEase")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5f93f311c6c7450d9751b740b64f3dbe83785a3c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e99116a6b3a17ef2fff272b7a955ead738053db6")]
 [assembly: System.Reflection.AssemblyProductAttribute("CLDV7111_POE_PART_1_EventEase")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CLDV7111_POE_PART_1_EventEase")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

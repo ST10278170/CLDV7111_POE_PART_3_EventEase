@@ -19,16 +19,20 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
         }
 
         // GET: Bookings
-        public async Task<IActionResult> Index(string search, string sortOrder, int page = 1)
+        public async Task<IActionResult> Index(
+            string search,
+            int? eventTypeId,
+            DateTime? startDate,
+            DateTime? endDate,
+            bool? isAvailable,
+            string sortOrder,
+            int page = 1)
         {
             int pageSize = 5;
 
-            ViewBag.DateSort = sortOrder == "date_asc" ? "date_desc" : "date_asc";
-            ViewBag.EventSort = sortOrder == "event_asc" ? "event_desc" : "event_asc";
-            ViewBag.VenueSort = sortOrder == "venue_asc" ? "venue_desc" : "venue_asc";
-
             var bookings = _context.Bookings
                 .Include(b => b.Event)
+                    .ThenInclude(e => e.EventType)
                 .Include(b => b.Venue)
                 .AsQueryable();
 
@@ -37,23 +41,38 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
             {
                 bookings = bookings.Where(b =>
                     b.Event.EventName.Contains(search) ||
-                    b.Venue.VenueName.Contains(search) ||
                     b.BookingId.ToString() == search
                 );
+            }
+
+            // FILTER: EVENT TYPE
+            if (eventTypeId.HasValue && eventTypeId.Value > 0)
+            {
+                bookings = bookings.Where(b => b.Event.EventTypeId == eventTypeId.Value);
+            }
+
+            // FILTER: DATE RANGE (by Event date)
+            if (startDate.HasValue)
+            {
+                bookings = bookings.Where(b => b.Event.EventDate >= startDate.Value);
+            }
+
+            if (endDate.HasValue)
+            {
+                bookings = bookings.Where(b => b.Event.EventDate <= endDate.Value);
+            }
+
+            // FILTER: VENUE AVAILABILITY
+            if (isAvailable.HasValue)
+            {
+                bookings = bookings.Where(b => b.Venue.IsAvailable == isAvailable.Value);
             }
 
             // SORTING
             bookings = sortOrder switch
             {
-                "date_asc" => bookings.OrderBy(b => b.BookingDate),
-                "date_desc" => bookings.OrderByDescending(b => b.BookingDate),
-
-                "event_asc" => bookings.OrderBy(b => b.Event.EventName),
-                "event_desc" => bookings.OrderByDescending(b => b.Event.EventName),
-
-                "venue_asc" => bookings.OrderBy(b => b.Venue.VenueName),
-                "venue_desc" => bookings.OrderByDescending(b => b.Venue.VenueName),
-
+                "date_asc" => bookings.OrderBy(b => b.Event.EventDate),
+                "date_desc" => bookings.OrderByDescending(b => b.Event.EventDate),
                 _ => bookings.OrderBy(b => b.BookingId)
             };
 
@@ -64,67 +83,10 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
             ViewBag.Search = search;
             ViewBag.SortOrder = sortOrder;
 
+            // DROPDOWNS FOR FILTERS
+            ViewBag.EventTypeId = new SelectList(_context.EventTypes, "EventTypeId", "Name");
+
             var paginated = await bookings
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-            return View(paginated);
-        }
-
-        // ⭐ CONSOLIDATED BOOKINGS VIEW
-        public async Task<IActionResult> Consolidated(string search, string sortOrder, int page = 1)
-        {
-            int pageSize = 5;
-
-            ViewBag.DateSort = sortOrder == "date_asc" ? "date_desc" : "date_asc";
-            ViewBag.EventSort = sortOrder == "event_asc" ? "event_desc" : "event_asc";
-            ViewBag.VenueSort = sortOrder == "venue_asc" ? "venue_desc" : "venue_asc";
-
-            var data = from b in _context.Bookings
-                       join e in _context.Events on b.EventId equals e.EventId
-                       join v in _context.Venues on b.VenueId equals v.VenueId
-                       select new BookingDisplayVM
-                       {
-                           BookingId = b.BookingId,
-                           EventName = e.EventName,
-                           VenueName = v.VenueName,
-                           BookingDate = b.BookingDate
-                       };
-
-            // SEARCH
-            if (!string.IsNullOrEmpty(search))
-            {
-                data = data.Where(x =>
-                    x.EventName.Contains(search) ||
-                    x.VenueName.Contains(search) ||
-                    x.BookingId.ToString() == search
-                );
-            }
-
-            // SORTING
-            data = sortOrder switch
-            {
-                "date_asc" => data.OrderBy(x => x.BookingDate),
-                "date_desc" => data.OrderByDescending(x => x.BookingDate),
-
-                "event_asc" => data.OrderBy(x => x.EventName),
-                "event_desc" => data.OrderByDescending(x => x.EventName),
-
-                "venue_asc" => data.OrderBy(x => x.VenueName),
-                "venue_desc" => data.OrderByDescending(x => x.VenueName),
-
-                _ => data.OrderBy(x => x.BookingId)
-            };
-
-            // PAGINATION
-            int totalRecords = await data.CountAsync();
-            ViewBag.TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize);
-            ViewBag.CurrentPage = page;
-            ViewBag.Search = search;
-            ViewBag.SortOrder = sortOrder;
-
-            var paginated = await data
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
@@ -160,8 +122,10 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
         // POST: Bookings/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Booking booking)
+        public async Task<IActionResult> Create(
+            [Bind("BookingId,BookingDate,EventId,VenueId")] Booking booking)
         {
+            // Basic model validation
             if (!ModelState.IsValid)
             {
                 ViewBag.EventId = new SelectList(_context.Events, "EventId", "EventName", booking.EventId);
@@ -169,26 +133,78 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
                 return View(booking);
             }
 
-            // DOUBLE BOOKING VALIDATION
-            bool exists = _context.Bookings.Any(b =>
-                b.VenueId == booking.VenueId &&
-                b.BookingDate.Date == booking.BookingDate.Date
-            );
+            // Load related Event and Venue
+            var ev = await _context.Events.FindAsync(booking.EventId);
+            var venue = await _context.Venues.FindAsync(booking.VenueId);
 
-            if (exists)
+            if (ev == null)
+                ModelState.AddModelError(string.Empty, "Selected event does not exist.");
+
+            if (venue == null)
+                ModelState.AddModelError(string.Empty, "Selected venue does not exist.");
+
+            if (!ModelState.IsValid)
             {
-                ModelState.AddModelError(string.Empty, "This venue is already booked for the selected date.");
-
                 ViewBag.EventId = new SelectList(_context.Events, "EventId", "EventName", booking.EventId);
                 ViewBag.VenueId = new SelectList(_context.Venues, "VenueId", "VenueName", booking.VenueId);
-
                 return View(booking);
             }
 
-            _context.Add(booking);
-            await _context.SaveChangesAsync();
+            // Check venue availability flag
+            if (!venue.IsAvailable)
+            {
+                ModelState.AddModelError(string.Empty, "This venue is marked as unavailable.");
+                ViewBag.EventId = new SelectList(_context.Events, "EventId", "EventName", booking.EventId);
+                ViewBag.VenueId = new SelectList(_context.Venues, "VenueId", "VenueName", booking.VenueId);
+                return View(booking);
+            }
+
+            // Ensure booking date matches event date (POE requirement)
+            if (booking.BookingDate.Date != ev.EventDate.Date)
+            {
+                ModelState.AddModelError(string.Empty, "Booking date must match the event date.");
+                ViewBag.EventId = new SelectList(_context.Events, "EventId", "EventName", booking.EventId);
+                ViewBag.VenueId = new SelectList(_context.Venues, "VenueId", "VenueName", booking.VenueId);
+                return View(booking);
+            }
+
+            // Prevent double booking of a venue on the same date (POE requirement)
+            bool venueTakenSameDay = await _context.Bookings.AnyAsync(b =>
+                b.VenueId == booking.VenueId &&
+                b.BookingDate.Date == booking.BookingDate.Date &&
+                b.BookingId != booking.BookingId
+            );
+
+            if (venueTakenSameDay)
+            {
+                ModelState.AddModelError(string.Empty,
+                    "This venue is already booked for another event on the selected date.");
+
+                ViewBag.EventId = new SelectList(_context.Events, "EventId", "EventName", booking.EventId);
+                ViewBag.VenueId = new SelectList(_context.Venues, "VenueId", "VenueName", booking.VenueId);
+                return View(booking);
+            }
+
+            // Save booking safely
+            try
+            {
+                _context.Add(booking);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Safety net: DB index still catches duplicates
+                ModelState.AddModelError(string.Empty,
+                    "A booking conflict occurred. This venue is already booked for the selected date.");
+
+                ViewBag.EventId = new SelectList(_context.Events, "EventId", "EventName", booking.EventId);
+                ViewBag.VenueId = new SelectList(_context.Venues, "VenueId", "VenueName", booking.VenueId);
+                return View(booking);
+            }
+
             return RedirectToAction(nameof(Index));
         }
+
 
         // GET: Bookings/Edit/5
         public async Task<IActionResult> Edit(int? id)
@@ -209,7 +225,9 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
         // POST: Bookings/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Booking booking)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("BookingId,BookingDate,EventId,VenueId")] Booking booking)
         {
             if (id != booking.BookingId)
                 return NotFound();
@@ -272,5 +290,73 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
         {
             return _context.Bookings.Any(e => e.BookingId == id);
         }
+
+
+        // GET: Bookings/Consolidated
+        public async Task<IActionResult> Consolidated(
+            string search,
+            string sortOrder,
+            int page = 1)
+        {
+            int pageSize = 10;
+
+            // Base query
+            var query = _context.Bookings
+                .Include(b => b.Event)
+                .Include(b => b.Venue)
+                .Select(b => new BookingDisplayVM
+                {
+                    BookingId = b.BookingId,
+                    EventName = b.Event.EventName,
+                    VenueName = b.Venue.VenueName,
+                    BookingDate = b.BookingDate
+                })
+                .AsQueryable();
+
+            // SEARCH
+            if (!string.IsNullOrEmpty(search))
+            {
+                query = query.Where(b =>
+                    b.EventName.Contains(search) ||
+                    b.VenueName.Contains(search) ||
+                    b.BookingId.ToString() == search
+                );
+            }
+
+            // SORTING
+            ViewBag.DateSort = sortOrder == "date_asc" ? "date_desc" : "date_asc";
+            ViewBag.EventSort = sortOrder == "event_asc" ? "event_desc" : "event_asc";
+            ViewBag.VenueSort = sortOrder == "venue_asc" ? "venue_desc" : "venue_asc";
+
+            query = sortOrder switch
+            {
+                "date_asc" => query.OrderBy(b => b.BookingDate),
+                "date_desc" => query.OrderByDescending(b => b.BookingDate),
+
+                "event_asc" => query.OrderBy(b => b.EventName),
+                "event_desc" => query.OrderByDescending(b => b.EventName),
+
+                "venue_asc" => query.OrderBy(b => b.VenueName),
+                "venue_desc" => query.OrderByDescending(b => b.VenueName),
+
+                _ => query.OrderBy(b => b.BookingId)
+            };
+
+            // PAGINATION
+            int totalRecords = await query.CountAsync();
+            ViewBag.TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize);
+            ViewBag.CurrentPage = page;
+            ViewBag.Search = search;
+            ViewBag.SortOrder = sortOrder;
+
+            var paginated = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return View(paginated);
+        }
+
     }
+
 }

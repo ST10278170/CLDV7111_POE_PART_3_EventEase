@@ -88,11 +88,13 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
         // POST: Venues/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Venue venue, IFormFile ImageFile)
+        public async Task<IActionResult> Create(
+            [Bind("VenueId,VenueName,Location,Capacity,ImageUrl,IsAvailable")] Venue venue,
+            IFormFile ImageFile)
         {
             if (ModelState.IsValid)
             {
-                // LOCAL FILE STORAGE
+                // IMAGE UPLOAD
                 if (ImageFile != null && ImageFile.Length > 0)
                 {
                     string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images");
@@ -111,7 +113,6 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
 
                 _context.Add(venue);
                 await _context.SaveChangesAsync();
-
                 return RedirectToAction(nameof(Index));
             }
 
@@ -135,7 +136,10 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
         // POST: Venues/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Venue venue, IFormFile ImageFile)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("VenueId,VenueName,Location,Capacity,ImageUrl,IsAvailable")] Venue venue,
+            IFormFile ImageFile)
         {
             if (id != venue.VenueId)
                 return NotFound();
@@ -144,7 +148,7 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
             {
                 try
                 {
-                    // LOCAL FILE STORAGE (Replace image if new one uploaded)
+                    // IMAGE UPLOAD
                     if (ImageFile != null && ImageFile.Length > 0)
                     {
                         string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images");

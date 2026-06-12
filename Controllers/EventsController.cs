@@ -27,14 +27,18 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
             ViewBag.NameSort = sortOrder == "name_asc" ? "name_desc" : "name_asc";
             ViewBag.DateSort = sortOrder == "date_asc" ? "date_desc" : "date_asc";
 
-            var events = _context.Events.Include(e => e.Venue).AsQueryable();
+            var events = _context.Events
+                .Include(e => e.Venue)
+                .Include(e => e.EventType)
+                .AsQueryable();
 
             // SEARCH
             if (!string.IsNullOrEmpty(search))
             {
                 events = events.Where(e =>
                     e.EventName.Contains(search) ||
-                    e.EventId.ToString() == search
+                    e.EventId.ToString() == search ||
+                    e.EventType.Name.Contains(search)
                 );
             }
 
@@ -43,10 +47,8 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
             {
                 "name_asc" => events.OrderBy(e => e.EventName),
                 "name_desc" => events.OrderByDescending(e => e.EventName),
-
                 "date_asc" => events.OrderBy(e => e.EventDate),
                 "date_desc" => events.OrderByDescending(e => e.EventDate),
-
                 _ => events.OrderBy(e => e.EventId)
             };
 
@@ -73,6 +75,7 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
 
             var eventItem = await _context.Events
                 .Include(e => e.Venue)
+                .Include(e => e.EventType)
                 .FirstOrDefaultAsync(m => m.EventId == id);
 
             if (eventItem == null)
@@ -85,17 +88,21 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
         public IActionResult Create()
         {
             ViewData["VenueId"] = new SelectList(_context.Venues, "VenueId", "VenueName");
+            ViewData["EventTypeId"] = new SelectList(_context.EventTypes, "EventTypeId", "Name");
             return View();
         }
 
         // POST: Events/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Event eventItem, IFormFile ImageFile)
+        public async Task<IActionResult> Create(
+            [Bind("EventId,EventName,EventDate,Description,ImageUrl,VenueId,EventTypeId")]
+            Event eventItem,
+            IFormFile ImageFile)
         {
             if (ModelState.IsValid)
             {
-                // LOCAL FILE STORAGE
+                // LOCAL IMAGE UPLOAD
                 if (ImageFile != null && ImageFile.Length > 0)
                 {
                     string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images");
@@ -114,11 +121,13 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
 
                 _context.Add(eventItem);
                 await _context.SaveChangesAsync();
-
                 return RedirectToAction(nameof(Index));
             }
 
+            // Repopulate dropdowns
             ViewData["VenueId"] = new SelectList(_context.Venues, "VenueId", "VenueName", eventItem.VenueId);
+            ViewData["EventTypeId"] = new SelectList(_context.EventTypes, "EventTypeId", "Name", eventItem.EventTypeId);
+
             return View(eventItem);
         }
 
@@ -134,13 +143,18 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
                 return NotFound();
 
             ViewData["VenueId"] = new SelectList(_context.Venues, "VenueId", "VenueName", eventItem.VenueId);
+            ViewData["EventTypeId"] = new SelectList(_context.EventTypes, "EventTypeId", "Name", eventItem.EventTypeId);
+
             return View(eventItem);
         }
 
         // POST: Events/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Event eventItem, IFormFile ImageFile)
+        public async Task<IActionResult> Edit(int id,
+            [Bind("EventId,EventName,EventDate,Description,ImageUrl,VenueId,EventTypeId")]
+            Event eventItem,
+            IFormFile ImageFile)
         {
             if (id != eventItem.EventId)
                 return NotFound();
@@ -149,7 +163,7 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
             {
                 try
                 {
-                    // LOCAL FILE STORAGE (Replace image if new one uploaded)
+                    // IMAGE REPLACEMENT
                     if (ImageFile != null && ImageFile.Length > 0)
                     {
                         string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images");
@@ -190,6 +204,8 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
             }
 
             ViewData["VenueId"] = new SelectList(_context.Venues, "VenueId", "VenueName", eventItem.VenueId);
+            ViewData["EventTypeId"] = new SelectList(_context.EventTypes, "EventTypeId", "Name", eventItem.EventTypeId);
+
             return View(eventItem);
         }
 
@@ -201,6 +217,7 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
 
             var eventItem = await _context.Events
                 .Include(e => e.Venue)
+                .Include(e => e.EventType)
                 .FirstOrDefaultAsync(m => m.EventId == id);
 
             if (eventItem == null)
@@ -219,7 +236,6 @@ namespace CLDV7111_POE_PART_1_EventEase.Controllers
             if (ev == null)
                 return NotFound();
 
-            // Restrict deletion if event has active bookings
             bool hasBookings = _context.Bookings.Any(b => b.EventId == id);
 
             if (hasBookings)

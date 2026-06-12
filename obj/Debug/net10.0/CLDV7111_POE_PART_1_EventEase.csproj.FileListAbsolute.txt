@@ -1,5 +1,6 @@
 C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\bin\Debug\net10.0\appsettings.Development.json
 C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\bin\Debug\net10.0\appsettings.json
+C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\bin\Debug\net10.0\dotnet-tools.json
 C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\bin\Debug\net10.0\CLDV7111_POE_PART_1_EventEase.staticwebassets.runtime.json
 C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\bin\Debug\net10.0\CLDV7111_POE_PART_1_EventEase.staticwebassets.endpoints.json
 C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\bin\Debug\net10.0\CLDV7111_POE_PART_1_EventEase.exe
@@ -312,7 +313,6 @@ C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_Ev
 C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\obj\Debug\net10.0\staticwebassets.development.json
 C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\obj\Debug\net10.0\staticwebassets.build.endpoints.json
 C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\obj\Debug\net10.0\swae.build.ex.cache
-C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\obj\Debug\net10.0\CLDV7111.31CC8CD0.Up2Date
 C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\obj\Debug\net10.0\CLDV7111_POE_PART_1_EventEase.dll
 C:\Users\27611\source\repos\CLDV7111_POE_PART_1_EventEase\CLDV7111_POE_PART_1_EventEase\obj\Debug\net10.0\refint\CLDV7111_POE_PART_1_EventEase.dll

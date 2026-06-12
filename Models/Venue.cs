@@ -9,6 +9,9 @@
         public int Capacity { get; set; }
         public string? ImageUrl { get; set; }
 
+        public bool IsAvailable { get; set; } = true;
+
+
         // Navigation
         public ICollection<Event>? Events { get; set; }
         public ICollection<Booking>? Bookings { get; set; }

@@ -13,6 +13,7 @@ namespace CLDV7111_POE_PART_1_EventEase.Data
         public DbSet<Venue> Venues { get; set; }
         public DbSet<Event> Events { get; set; }
         public DbSet<Booking> Bookings { get; set; }
+        public DbSet<EventType> EventTypes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -39,9 +40,10 @@ namespace CLDV7111_POE_PART_1_EventEase.Data
                 .HasForeignKey(e => e.VenueId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Prevent double booking (Venue + Event must be unique)
+            // Prevent double booking:
+            // A venue cannot be booked for ANY event on the same date.
             modelBuilder.Entity<Booking>()
-                .HasIndex(b => new { b.VenueId, b.EventId })
+                .HasIndex(b => new { b.VenueId, b.BookingDate })
                 .IsUnique();
         }
     }

@@ -6,7 +6,7 @@
 
 <h1>Create Booking</h1>
 
-<!-- Global validation summary -->
+<!-- Validation Summary -->
 <div asp-validation-summary="All" class="text-danger"></div>
 
 <hr />
@@ -15,24 +15,28 @@
     <div class="col-md-4">
         <form asp-action="Create">
 
+            <!-- Booking Date -->
             <div class="form-group">
                 <label asp-for="BookingDate" class="control-label"></label>
                 <input asp-for="BookingDate" type="date" class="form-control" />
                 <span asp-validation-for="BookingDate" class="text-danger"></span>
             </div>
 
+            <!-- Event Dropdown -->
             <div class="form-group">
                 <label asp-for="EventId" class="control-label">Event</label>
                 <select asp-for="EventId" class="form-control" asp-items="ViewBag.EventId"></select>
                 <span asp-validation-for="EventId" class="text-danger"></span>
             </div>
 
+            <!-- Venue Dropdown -->
             <div class="form-group">
                 <label asp-for="VenueId" class="control-label">Venue</label>
                 <select asp-for="VenueId" class="form-control" asp-items="ViewBag.VenueId"></select>
                 <span asp-validation-for="VenueId" class="text-danger"></span>
             </div>
 
+            <!-- Submit -->
             <div class="form-group mt-3">
                 <input type="submit" value="Create" class="btn btn-primary" />
             </div>

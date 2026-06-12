@@ -33,16 +33,19 @@
 
             <th>
                 <a asp-action="Index"
-                       asp-route-sortOrder="@ViewBag.NameSort"
-                       asp-route-search="@ViewBag.Search">
+                   asp-route-sortOrder="@ViewBag.NameSort"
+                   asp-route-search="@ViewBag.Search">
                     Event Name
                 </a>
             </th>
 
+            <!-- NEW COLUMN -->
+            <th>Event Type</th>
+
             <th>
                 <a asp-action="Index"
-                       asp-route-sortOrder="@ViewBag.DateSort"
-                       asp-route-search="@ViewBag.Search">
+                   asp-route-sortOrder="@ViewBag.DateSort"
+                   asp-route-search="@ViewBag.Search">
                     Event Date
                 </a>
             </th>
@@ -70,6 +73,10 @@
                 </td>
 
                 <td>@item.EventName</td>
+
+                <!-- NEW COLUMN -->
+                <td>@item.EventType?.Name</td>
+
                 <td>@item.EventDate.ToShortDateString()</td>
                 <td>@item.Description</td>
                 <td>@item.Venue?.VenueName</td>
